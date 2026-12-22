@@ -1,3 +1,5 @@
+import { fetchPoster } from "./format";
+
 const ENTRYWAY = "https://bsky.social";
 
 interface Session {
@@ -29,7 +31,7 @@ function utf8ByteOffsets(text: string, substring: string): { start: number; end:
 }
 
 async function uploadImageBlob(accessJwt: string, imageUrl: string): Promise<any> {
-  const imgRes = await fetch(imageUrl);
+  const imgRes = await fetchPoster(imageUrl);
   if (!imgRes.ok) {
     throw new Error(`Could not fetch the poster image (${imgRes.status}).`);
   }

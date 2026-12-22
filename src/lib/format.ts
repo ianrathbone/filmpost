@@ -246,3 +246,14 @@ export function plexSearchUrl(title: string): string {
 export function plexReviewText(input: ReviewInput): string {
   return `${haikuBlock(input.haikuLines)}\n\n#filmreviewhaiku`;
 }
+
+/**
+ * Fetches the poster bytes, skipping the browser's HTTP cache. TMDB's image
+ * server only sends Access-Control-Allow-Origin when the request carries an
+ * Origin header, sends no Vary, and caches for a year. The preview <img>
+ * therefore leaves a copy without the header, and a normal fetch that reuses
+ * it is blocked by the browser.
+ */
+export function fetchPoster(url: string): Promise<Response> {
+  return fetch(url, { cache: "reload" });
+}

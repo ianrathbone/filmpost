@@ -35,6 +35,7 @@ import {
   plexGuessedUrl,
   plexSearchUrl,
   plexReviewText,
+  fetchPoster,
 } from "./lib/format";
 
 const RATING_OPTIONS = Array.from({ length: 10 }, (_, i) => 0.5 * (i + 1));
@@ -272,7 +273,7 @@ export default function App() {
     if (!posterUrl) return;
     setGhostDownloadError(null);
     try {
-      const res = await fetch(posterUrl);
+      const res = await fetchPoster(posterUrl);
       if (!res.ok) throw new Error(`Fetch failed (${res.status})`);
       const blob = await res.blob();
       const objectUrl = URL.createObjectURL(blob);
