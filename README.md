@@ -21,6 +21,10 @@ publication. Built for the `rathbone.dev` film review pipeline.
   `film-haiku-draft` Claude skill once the final haiku is chosen
 - Enforces house style: no em dashes (flags them if found), rating tags in
   the `#rating-4` / `#rating-3-5` format, `#filmreviewhaiku` hashtag on Bluesky
+- Marks films watched at home: a `#home` tag for Ghost (the blog theme turns it
+  into a sofa icon), a `home` tag for Letterboxd instead of `cinema`, and
+  "Watched at home" under the stars on Bluesky. Notion's "Watched On" sets it on
+  import, and anything other than Cinema counts as home. Cinema is the default
 
 IMDb and Rotten Tomatoes are off by default, toggle them on per review.
 

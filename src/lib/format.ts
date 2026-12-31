@@ -1,3 +1,5 @@
+export type WatchedAt = "cinema" | "home";
+
 export interface ReviewInput {
   title: string;
   year: string;
@@ -6,6 +8,7 @@ export interface ReviewInput {
   notes: string;
   posterUrl: string | null;
   watchedDate: string; // YYYY-MM-DD, may be empty
+  watchedAt: WatchedAt;
 }
 
 /**
@@ -41,10 +44,22 @@ export function letterboxdReviewText(input: ReviewInput): string {
   return haikuMultiline(input.haikuLines);
 }
 
+/**
+ * Letterboxd's tag field takes one tag at a time, same as Ghost's.
+ */
+export function letterboxdTagList(input: ReviewInput): string[] {
+  return ["filmreviewhaiku", input.watchedAt];
+}
+
+/**
+ * Only films watched at home get the extra line. Cinema is the default, so
+ * those posts read the same as they always have.
+ */
 export function blueskyCaption(input: ReviewInput): string {
   const label = input.year ? `${input.title} (${input.year})` : input.title;
   const stars = ratingStars(input.rating);
-  return `${label} - #filmreviewhaiku\n\n${haikuMultiline(input.haikuLines)}\n\n${stars}`;
+  const watched = input.watchedAt === "home" ? "\nWatched at home" : "";
+  return `${label} - #filmreviewhaiku\n\n${haikuMultiline(input.haikuLines)}\n\n${stars}${watched}`;
 }
 
 export function ghostBody(input: ReviewInput): string {
@@ -59,9 +74,12 @@ export function ghostTitle(input: ReviewInput): string {
  * Ghost's tag field only turns typed or pasted text into a tag chip one tag
  * at a time (a comma-separated paste lands as a single broken tag), so these
  * are copied individually. Order matters: the first tag is Ghost's primary.
+ * The blog theme shows a sofa icon when #home is there and a cinema ticket
+ * when it isn't, so cinema films need no extra tag.
  */
 export function ghostTagList(input: ReviewInput): string[] {
-  return ["filmreviewhaiku", ratingTag(input.rating)];
+  const tags = ["filmreviewhaiku", ratingTag(input.rating)];
+  return input.watchedAt === "home" ? [...tags, "#home"] : tags;
 }
 
 export const GHOST_EDITOR_URL = "https://rathbone.dev/ghost/#/editor/post";
@@ -95,6 +113,18 @@ export interface ImportResult {
   notes: string;
   posterUrl: string | null;
   watchedDate: string;
+  watchedAt: WatchedAt;
+}
+
+/**
+ * Notion's "Watched On" says exactly how the film was watched (Cinema, 4K
+ * disc, Plex, Streaming, TV). Anything other than Cinema counts as home, so
+ * new Notion options work without a change here. Blank or missing means
+ * cinema, which covers records and links from before the field existed.
+ */
+export function parseWatchedAt(raw: string | undefined): WatchedAt {
+  const value = (raw ?? "").trim().toLowerCase();
+  return !value || value === "(unknown)" || value === "cinema" ? "cinema" : "home";
 }
 
 /**
@@ -108,6 +138,7 @@ export interface ImportResult {
  * Extended Notes: <notes or (none)>
  * Poster URL: <url or (none)>
  * Watched Date: <YYYY-MM-DD or (unknown)>
+ * Watched On: <Cinema, 4K disc, Plex, Streaming, TV or (unknown)> (optional)
  */
 export function parseImportBlock(raw: string): ImportResult | { error: string } {
   const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -141,6 +172,7 @@ export function parseImportBlock(raw: string): ImportResult | { error: string } 
     notes: notesRaw === "(none)" ? "" : notesRaw,
     posterUrl: !posterRaw || posterRaw === "(none)" ? null : posterRaw,
     watchedDate: watchedDateRaw === "(unknown)" ? "" : watchedDateRaw,
+    watchedAt: parseWatchedAt(fields["watched on"]),
   };
 }
 
