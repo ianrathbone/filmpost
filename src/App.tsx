@@ -8,11 +8,13 @@ import { tmdbSearch, tmdbExternalIds, tmdbCreateRequestToken, tmdbApproveUrl, tm
 import { postToBluesky } from "./lib/bluesky";
 import {
   ReviewInput,
+  WatchedAt,
   ratingStars,
   findEmDashes,
   blueskyCaption,
   ghostBody,
   letterboxdReviewText,
+  letterboxdTagList,
   letterboxdSearchUrl,
   imdbSearchUrl,
   rottenTomatoesSearchUrl,
@@ -50,6 +52,7 @@ export default function App() {
   const [rating, setRating] = useState(4.0);
   const [notes, setNotes] = useState("");
   const [watchedDate, setWatchedDate] = useState("");
+  const [watchedAt, setWatchedAt] = useState<WatchedAt>("cinema");
 
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
   const [tmdbMeta, setTmdbMeta] = useState<TmdbResult | null>(null);
@@ -199,8 +202,8 @@ export default function App() {
   }
 
   const input: ReviewInput = useMemo(
-    () => ({ title, year, haikuLines, rating, notes, posterUrl, watchedDate }),
-    [title, year, haikuLines, rating, notes, posterUrl, watchedDate]
+    () => ({ title, year, haikuLines, rating, notes, posterUrl, watchedDate, watchedAt }),
+    [title, year, haikuLines, rating, notes, posterUrl, watchedDate, watchedAt]
   );
 
   const emDashFields: string[] = useMemo(() => {
@@ -299,6 +302,7 @@ export default function App() {
     setNotes(result.notes);
     setPosterUrl(result.posterUrl);
     setWatchedDate(result.watchedDate);
+    setWatchedAt(result.watchedAt);
     setTmdbMeta(null);
     setTmdbError(null);
     setImdbId(null);
@@ -370,7 +374,7 @@ export default function App() {
               rows={6}
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder={"Film Title: The Odyssey\nYear: 2026\nRating: 5.0\nHaiku: line one / line two / line three\nExtended Notes: (none)\nPoster URL: https://..."}
+              placeholder={"Film Title: The Odyssey\nYear: 2026\nRating: 5.0\nHaiku: line one / line two / line three\nExtended Notes: (none)\nPoster URL: https://...\nWatched On: Cinema"}
             />
             {importError && <div className="error">{importError}</div>}
             <button className="btn" onClick={handleImport} type="button" disabled={!importText.trim()}>
@@ -398,6 +402,14 @@ export default function App() {
         <label className="field" style={{ maxWidth: 220, marginBottom: 16 }}>
           <span>Watched date (Bluesky's archive date)</span>
           <input type="date" value={watchedDate} onChange={(e) => setWatchedDate(e.target.value)} />
+        </label>
+
+        <label className="field" style={{ maxWidth: 220, marginBottom: 16 }}>
+          <span>Watched at</span>
+          <select value={watchedAt} onChange={(e) => setWatchedAt(e.target.value as WatchedAt)}>
+            <option value="cinema">Cinema</option>
+            <option value="home">Home</option>
+          </select>
         </label>
 
         {tmdbError && <div className="error">{tmdbError}</div>}
@@ -506,6 +518,12 @@ export default function App() {
                 />
                 posted
               </label>
+            </div>
+            <div className="frame__actions">
+              <span className="char-count">Tags, paste each then press Enter:</span>
+              {letterboxdTagList(input).map((tag) => (
+                <CopyButton key={tag} text={tag} label={tag} />
+              ))}
             </div>
           </PlatformRow>
 
